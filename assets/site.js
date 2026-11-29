@@ -1,37 +1,177 @@
-const assetVersion='20261008-9';
-document.querySelectorAll('link[rel="stylesheet"]').forEach(link=>{
-  const raw=link.getAttribute('href')||'';
-  if(/(^|\/)assets\/styles\.css(?:\?|$)/.test(raw)) link.setAttribute('href',`/assets/styles.css?v=${assetVersion}`);
-  if(/(^|\/)assets\/mobile\.css(?:\?|$)/.test(raw)) link.setAttribute('href',`/assets/mobile.css?v=${assetVersion}`);
+// Motion is progressive: the base document stays visible without JavaScript.
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+const activeMotion = new Set();
+const motionEase = 'cubic-bezier(.22,1,.36,1)';
+const playMotion = (element, keyframes, options = {}) => {
+  if (!element || motionPreference.matches || element.contains(document.activeElement) || typeof element.animate !== 'function') return null;
+  element.dataset.motionElement = '';
+  const animation = element.animate(keyframes, {
+    duration: 520, easing: motionEase, fill: 'backwards', ...options,
+  });
+  activeMotion.add(animation);
+  const release = () => activeMotion.delete(animation);
+  animation.addEventListener('finish', release, { once: true });
+  animation.addEventListener('cancel', release, { once: true });
+  return animation;
+};
+const revealMotion = (element, delay = 0, distance = 18, duration = 520) => playMotion(element, [
+  { opacity: 0, transform: `translateY(${distance}px)` },
+  { opacity: 1, transform: 'translateY(0)' },
+], { delay, duration });
+motionPreference.addEventListener('change', event => {
+  if (event.matches) [...activeMotion].forEach(animation => animation.cancel());
 });
-const faviconVersion='20261008-1';
-const upsertHeadLink=(selector,attributes)=>{let link=document.querySelector(selector);if(!link){link=document.createElement('link');document.head.appendChild(link);}Object.entries(attributes).forEach(([key,value])=>link.setAttribute(key,value));return link;};
-upsertHeadLink('link[rel~="icon"][type="image/svg+xml"]',{rel:'icon',type:'image/svg+xml',sizes:'any',href:`/favicon.svg?v=${faviconVersion}`});
-upsertHeadLink('link[rel~="icon"][sizes="96x96"]',{rel:'icon',type:'image/png',sizes:'96x96',href:`/favicon-96x96.png?v=${faviconVersion}`});
-upsertHeadLink('link[rel~="icon"][sizes="32x32"]',{rel:'icon',type:'image/png',sizes:'32x32',href:`/favicon-32x32.png?v=${faviconVersion}`});
-upsertHeadLink('link[rel="shortcut icon"]',{rel:'shortcut icon',type:'image/x-icon',href:`/favicon.ico?v=${faviconVersion}`});
-upsertHeadLink('link[rel="apple-touch-icon"]',{rel:'apple-touch-icon',sizes:'180x180',href:`/apple-touch-icon.png?v=${faviconVersion}`});
-upsertHeadLink('link[rel="mask-icon"]',{rel:'mask-icon',href:`/safari-pinned-tab.svg?v=${faviconVersion}`,color:'#80652e'});
-if(!document.querySelector('link[href^="assets/mobile.css"],link[href^="/assets/mobile.css"]'))upsertHeadLink('link[data-regent-mobile]',{rel:'stylesheet',href:`/assets/mobile.css?v=${assetVersion}`,'data-regent-mobile':'true'});
-document.querySelectorAll('.brand-mark').forEach(el=>{el.setAttribute('aria-hidden','true');el.textContent='';});
+// Keyboard focus must never wait for an entrance effect.
+document.addEventListener('focusin', event => {
+  [...activeMotion].forEach(animation => {
+    const target = animation.effect?.target;
+    if (target instanceof Element && target.contains(event.target)) animation.cancel();
+  });
+});
 
-const currentPage=(location.pathname.split('/').pop()||'index.html').toLowerCase();
-const publicNav=[['what-we-do.html','What We Do'],['how-we-work.html','How We Work'],['ventures.html','Ventures'],['for-businesses.html','Businesses'],['for-founders.html','Founders'],['about.html','About'],['start-a-venture.html','Discuss a Venture']];
-const nav=document.querySelector('.site-header .nav-links');
-if(nav&&!document.body.classList.contains('admin-shell')){
-  nav.innerHTML=publicNav.map(([href,label],i)=>`<a href="${href}"${currentPage===href?' aria-current="page"':''}${i===publicNav.length-1?' class="nav-cta"':''}>${label}</a>`).join('');
-  nav.setAttribute('aria-label','Primary navigation');
+const menuButton = document.querySelector('.menu-toggle');
+const nav = document.querySelector('.site-header .nav-links');
+const setMenuState = (open, restoreFocus = false) => {
+  if (!menuButton || !nav) return;
+  nav.classList.toggle('open', open);
+  menuButton.setAttribute('aria-expanded', String(open));
+  menuButton.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+  document.body.classList.toggle('menu-open', open);
+  [nav, ...nav.querySelectorAll('a')].forEach(element => element.getAnimations?.().forEach(animation => animation.cancel()));
+  if (open) {
+    revealMotion(nav, 0, -10, 240);
+    nav.querySelectorAll('a').forEach((link, index) => revealMotion(link, 35 + index * 28, 7, 260));
+  }
+  if (restoreFocus) menuButton.focus();
+};
+if (menuButton && nav) {
+  nav.id ||= 'primary-navigation';
+  menuButton.setAttribute('aria-controls', nav.id);
+  menuButton.addEventListener('click', () => setMenuState(menuButton.getAttribute('aria-expanded') !== 'true'));
+  nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenuState(false)));
+  document.addEventListener('click', event => {
+    if (menuButton.getAttribute('aria-expanded') === 'true' && !nav.contains(event.target) && !menuButton.contains(event.target)) setMenuState(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menuButton.getAttribute('aria-expanded') === 'true') setMenuState(false, true);
+  });
+  window.addEventListener('resize', () => { if (window.innerWidth > 1000) setMenuState(false); });
+  document.documentElement.classList.add('nav-enhanced');
 }
-document.querySelectorAll('.brand-copy small').forEach(el=>{if(!document.body.classList.contains('admin-shell'))el.textContent='Venture Development';});
-document.querySelectorAll('.brand[href="index.html"]').forEach(el=>el.setAttribute('href','/'));
+document.querySelectorAll('[data-year]').forEach(element => { element.textContent = new Date().getFullYear(); });
+// Progressive enhancement: without JavaScript every capability remains readable.
+document.querySelectorAll('[data-tabs]').forEach(group => {
+  const links = [...group.querySelectorAll('[data-tab]')];
+  const panels = [...group.querySelectorAll('[data-tabpanel]')];
+  const nav = group.querySelector('[data-tabs-nav]');
+  if (!nav || !links.length || links.length !== panels.length) return;
+  nav.setAttribute('role', 'tablist');
+  nav.setAttribute('aria-label', 'Explore our expertise');
+  const indicator = document.createElement('span');
+  indicator.className = 'tab-indicator';
+  indicator.setAttribute('aria-hidden', 'true');
+  nav.append(indicator);
+  nav.dataset.enhancedTabs = '';
+  const positionIndicator = () => {
+    const selected = links.find(item => item.getAttribute('aria-selected') === 'true');
+    if (!selected) return;
+    indicator.style.width = selected.offsetWidth + 'px';
+    indicator.style.transform = `translate(${selected.offsetLeft}px, ${selected.offsetTop + selected.offsetHeight - 3}px)`;
+  };
+  const activate = (link, focus = false, updateUrl = false) => {
+    const target = link.hash.slice(1);
+    const previous = links.find(item => item.getAttribute('aria-selected') === 'true');
+    links.forEach(item => {
+      const selected = item === link;
+      item.setAttribute('role', 'tab');
+      item.setAttribute('aria-controls', item.hash.slice(1));
+      item.setAttribute('aria-selected', String(selected));
+      item.tabIndex = selected ? 0 : -1;
+    });
+    positionIndicator();
+    if (previous && previous !== link) {
+      panels.forEach(panel => panel.getAnimations?.().forEach(animation => animation.cancel()));
+      revealMotion(panels.find(panel => panel.id === target), 0, 10, 280);
+    }
+    panels.forEach(panel => {
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', 'tab-' + panel.id);
+      panel.tabIndex = 0;
+      panel.hidden = panel.id !== target;
+    });
+    if (focus) link.focus();
+    if (updateUrl) history.replaceState(null, '', '#' + target);
+  };
+  links.forEach((link, index) => {
+    link.addEventListener('click', event => { event.preventDefault(); activate(link, false, true); });
+    link.addEventListener('keydown', event => {
+      let target;
+      if (event.key === 'ArrowRight') target = (index + 1) % links.length;
+      else if (event.key === 'ArrowLeft') target = (index - 1 + links.length) % links.length;
+      else if (event.key === 'Home') target = 0;
+      else if (event.key === 'End') target = links.length - 1;
+      else if (event.key === ' ' || event.key === 'Enter') target = index;
+      else return;
+      event.preventDefault();
+      activate(links[target], true, true);
+    });
+  });
+  const fromHash = () => links.find(link => link.hash === location.hash);
+  activate(fromHash() || links[0]);
+  window.addEventListener('hashchange', () => { const link = fromHash(); if (link) activate(link); });
+  window.addEventListener('resize', positionIndicator);
+  document.fonts?.ready.then(positionIndicator);
+  if ('ResizeObserver' in window) {
+    const tabResizeObserver = new ResizeObserver(positionIndicator);
+    tabResizeObserver.observe(nav);
+    links.forEach(link => tabResizeObserver.observe(link));
+  }
+});
 
-const footer=document.querySelector('.site-footer');
-if(footer&&!document.body.classList.contains('admin-shell')){
-  footer.innerHTML=`<div class="container"><div class="footer-grid"><div class="footer-brand"><a class="brand" href="/" aria-label="The Regent Collection home"><span class="brand-mark" aria-hidden="true">RC</span><span class="brand-copy"><strong>THE REGENT COLLECTION</strong><small>Venture Development</small></span></a><p>A London-based company building new ventures.</p></div><div class="footer-col"><h4>Explore</h4><a href="what-we-do.html">What We Do</a><a href="how-we-work.html">How We Work</a><a href="ventures.html">Ventures</a><a href="venture-assessment.html">Venture Assessment</a></div><div class="footer-col"><h4>Company</h4><a href="about.html">About</a><a href="contact.html">Contact</a><a href="legal.html">Corporate information</a><a href="privacy.html">Privacy</a><a href="terms.html">Website terms</a><a href="regent-mile-legal.html">Regent Mile legal centre</a></div><div class="footer-col"><h4>Registered details</h4><span>THE REGENT COLLECTION LTD.</span><span>Company no. 14693979</span><span>4th Floor, Silverstream House<br>45 Fitzroy Street<br>London W1T 6EB</span><a href="mailto:enquiries@regentcompany.co.uk">enquiries@regentcompany.co.uk</a><a href="https://www.linkedin.com/company/107404038/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://www.instagram.com/the.regent.co" target="_blank" rel="noopener noreferrer">Instagram</a></div></div><div class="footer-bottom"><span>© <span data-year></span> The Regent Collection Ltd. All rights reserved.</span><span>London · United Kingdom</span></div></div>`;
-}
-
-const menuButton=document.querySelector('.menu-toggle');
-const setMenuState=(open)=>{if(!menuButton||!nav)return;nav.classList.toggle('open',open);menuButton.setAttribute('aria-expanded',String(open));menuButton.setAttribute('aria-label',open?'Close navigation':'Open navigation');document.body.classList.toggle('menu-open',open);};
-const closeMenu=()=>setMenuState(false);
-if(menuButton&&nav){if(!nav.id)nav.id='primary-navigation';menuButton.setAttribute('aria-controls',nav.id);setMenuState(false);menuButton.addEventListener('click',()=>setMenuState(menuButton.getAttribute('aria-expanded')!=='true'));nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',closeMenu));document.addEventListener('click',event=>{if(menuButton.getAttribute('aria-expanded')!=='true')return;if(!nav.contains(event.target)&&!menuButton.contains(event.target))closeMenu();});document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu();});window.addEventListener('resize',()=>{if(window.innerWidth>1080)closeMenu();});}
-document.querySelectorAll('[data-year]').forEach(el=>el.textContent=new Date().getFullYear());
+const startPageMotion = () => {
+  if (motionPreference.matches || document.body.matches('.document-page,.error-page')) return;
+  const headline = document.querySelector('.home-proposition h1');
+  if (headline) {
+    const fragment = document.createDocumentFragment();
+    let wordIndex = 0;
+    headline.textContent.split(/(\s+)/).forEach(token => {
+      if (!token) return;
+      if (/^\s+$/.test(token)) { fragment.append(document.createTextNode(token)); return; }
+      const mask = document.createElement('span');
+      const word = document.createElement('span');
+      mask.className = 'motion-word-mask';
+      word.className = 'motion-word';
+      word.textContent = token;
+      mask.append(word);
+      fragment.append(mask);
+      word.dataset.wordIndex = String(wordIndex++);
+    });
+    headline.replaceChildren(fragment);
+    headline.querySelectorAll('.motion-word').forEach((word, index) => playMotion(word, [
+      { opacity: 0, transform: 'translateY(105%)' },
+      { opacity: 1, transform: 'translateY(0)' },
+    ], { duration: 620, delay: 60 + index * 65 }));
+    revealMotion(document.querySelector('.home-proposition>p'), 230);
+    revealMotion(document.querySelector('.home-proposition>.btn'), 320, 12);
+    document.querySelectorAll('.home-routes>*').forEach((item, index) => revealMotion(item, 330 + index * 85, 14));
+  } else {
+    document.querySelectorAll('.page-intro .container>*,.route-intro-copy>*,.about-introduction .container>h1,.approach-introduction .container>*')
+      .forEach((element, index) => revealMotion(element, Math.min(index, 3) * 75, 16, 480));
+  }
+  if (!('IntersectionObserver' in window)) return;
+  const selector = '.service-index>div,.relationship-list>article,.working-rules>li,.process-narrative>li,.decision-row,.plain-list>.plain-row,.client-entry,.project-row,.contact-grid>article,.note-layout,.scope-note-layout,.about-profile';
+  const observer = new IntersectionObserver(entries => {
+    entries.filter(entry => entry.isIntersecting).forEach((entry, index) => {
+      observer.unobserve(entry.target);
+      entry.target.dataset.revealState = 'played';
+      revealMotion(entry.target, Math.min(index, 3) * 65, 20, 560);
+    });
+  }, { threshold: .08, rootMargin: '0px 0px -32px 0px' });
+  document.querySelectorAll(selector).forEach(element => {
+    element.dataset.revealState = 'ready';
+    observer.observe(element);
+  });
+  motionPreference.addEventListener('change', event => { if (event.matches) observer.disconnect(); });
+  window.addEventListener('beforeprint', () => [...activeMotion].forEach(animation => animation.cancel()));
+};
+startPageMotion();
