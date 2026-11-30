@@ -1,0 +1,42 @@
+name: Website security checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  website-security:
+    name: Validate website security
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check JavaScript and page protections
+        run: |
+          for script in assets/*.js; do
+            node --check "$script" || exit 1
+          done
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          for (const page of fs.readdirSync('.').filter(file => file.endsWith('.html'))) {
+            const html = fs.readFileSync(page, 'utf8');
+            const policy = html.match(/<meta\b[^>]*http-equiv="Content-Security-Policy"[^>]*>/i)?.[0];
+            assert(policy?.includes("default-src 'none'"), page + ': missing restrictive resource policy');
+            assert(!/script-src[^;]*unsafe-(?:inline|eval)/i.test(policy), page + ': unsafe script policy');
+            assert(!/<script\b(?![^>]*\bsrc=|[^>]*\btype="application\/ld\+json")[^>]*>/i.test(html), page + ': inline executable script');
+            if (page === 'regent-enquiries.html') {
+              const form = html.match(/<form\b[^>]*\bid="admin-login-form"[^>]*>[\s\S]*?<\/form>/i)?.[0] || '';
+              assert(/\bmethod="post"/i.test(form), 'Admin login must use POST');
+              assert(/<fieldset\b[^>]*\bdisabled\b/i.test(form), 'Admin controls must start disabled');
+              assert(policy.includes("form-action 'none'"), 'Admin CSP must prevent native form submission');
+            }
+          }
+          NODE
