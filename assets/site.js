@@ -87,8 +87,7 @@ document.querySelectorAll('[data-tabs]').forEach(group => {
   const positionIndicator = () => {
     const selected = links.find(item => item.getAttribute('aria-selected') === 'true');
     if (!selected) return;
-    indicator.style.width = selected.offsetWidth + 'px';
-    indicator.style.transform = `translate(${selected.offsetLeft}px, ${selected.offsetTop + selected.offsetHeight - 3}px)`;
+    indicator.style.transform = `translate(${selected.offsetLeft}px, ${selected.offsetTop + selected.offsetHeight - 3}px) scaleX(${selected.offsetWidth})`;
   };
   const activate = (link, focus = false, updateUrl = false) => {
     const target = link.hash.slice(1);
@@ -186,3 +185,20 @@ const startPageMotion = () => {
   window.addEventListener('beforeprint', () => [...activeMotion].forEach(animation => animation.cancel()));
 };
 startPageMotion();
+// Approach timeline: the line fills and each stage marks itself reached as the reader passes it.
+document.querySelectorAll('[data-timeline]').forEach(timeline => {
+  const stages = [...timeline.children];
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    const line = window.innerHeight * 0.6;
+    const box = timeline.getBoundingClientRect();
+    const progress = Math.min(1, Math.max(0, (line - box.top) / Math.max(1, box.height)));
+    timeline.style.setProperty('--progress', progress.toFixed(4));
+    stages.forEach(stage => stage.toggleAttribute('data-reached', stage.getBoundingClientRect().top + 24 <= line));
+  };
+  const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  update();
+});
