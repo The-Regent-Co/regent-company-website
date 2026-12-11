@@ -87,8 +87,7 @@ document.querySelectorAll('[data-tabs]').forEach(group => {
   const positionIndicator = () => {
     const selected = links.find(item => item.getAttribute('aria-selected') === 'true');
     if (!selected) return;
-    indicator.style.width = selected.offsetWidth + 'px';
-    indicator.style.transform = `translate(${selected.offsetLeft}px, ${selected.offsetTop + selected.offsetHeight - 3}px)`;
+    indicator.style.transform = `translate(${selected.offsetLeft}px, ${selected.offsetTop + selected.offsetHeight - 3}px) scaleX(${selected.offsetWidth})`;
   };
   const activate = (link, focus = false, updateUrl = false) => {
     const target = link.hash.slice(1);
