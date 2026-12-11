@@ -42,6 +42,7 @@ const setMenuState = (open, restoreFocus = false) => {
     revealMotion(nav, 0, -10, 240);
     nav.querySelectorAll('a').forEach((link, index) => revealMotion(link, 35 + index * 28, 7, 260));
   }
+  if (open) nav.querySelector('a')?.focus({ preventScroll: true });
   if (restoreFocus) menuButton.focus();
 };
 if (menuButton && nav) {
@@ -56,7 +57,18 @@ if (menuButton && nav) {
     if (event.key === 'Escape' && menuButton.getAttribute('aria-expanded') === 'true') setMenuState(false, true);
   });
   window.addEventListener('resize', () => { if (window.innerWidth > 1000) setMenuState(false); });
+  // The menu is not modal: moving focus out of the header closes it, so keyboard users are never stranded.
+  document.addEventListener('focusin', event => {
+    if (menuButton.getAttribute('aria-expanded') === 'true' && !nav.contains(event.target) && !menuButton.contains(event.target)) setMenuState(false);
+  });
   document.documentElement.classList.add('nav-enhanced');
+}
+// Liquid-glass header: translucent once the page scrolls. The opaque background in CSS remains the fallback.
+const siteHeader = document.querySelector('.site-header');
+if (siteHeader) {
+  const updateHeaderState = () => siteHeader.classList.toggle('is-scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', updateHeaderState, { passive: true });
+  updateHeaderState();
 }
 document.querySelectorAll('[data-year]').forEach(element => { element.textContent = new Date().getFullYear(); });
 // Progressive enhancement: without JavaScript every capability remains readable.
@@ -96,7 +108,6 @@ document.querySelectorAll('[data-tabs]').forEach(group => {
     panels.forEach(panel => {
       panel.setAttribute('role', 'tabpanel');
       panel.setAttribute('aria-labelledby', 'tab-' + panel.id);
-      panel.tabIndex = 0;
       panel.hidden = panel.id !== target;
     });
     if (focus) link.focus();
