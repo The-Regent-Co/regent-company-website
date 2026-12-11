@@ -308,3 +308,14 @@ abbr{text-decoration:none;border:0}
 @media (prefers-reduced-transparency:reduce){
   .site-header.is-scrolled,.tabs-nav{background:var(--paper);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
+/* ===== Release 20261212: interface polish ===== */
+:root{--error:#9B2D2D}
+.home-routes>a{position:relative;margin-bottom:14px;padding:22px 64px 22px 26px;border:1px solid rgba(237,237,237,.22);border-radius:14px;background:rgba(237,237,237,.05);transition:transform .35s cubic-bezier(.22,1,.36,1),background-color .25s ease,border-color .25s ease}
+.home-routes>a::after{content:'\2192';position:absolute;right:26px;top:50%;transform:translateY(-50%);font-size:22px;line-height:1;color:var(--on-dark);transition:transform .35s cubic-bezier(.22,1,.36,1),color .25s ease}
+.home-routes>a:focus-visible{outline:2px solid var(--paper);outline-offset:4px}
+.home-routes>a:hover,.home-routes>a:focus-visible{background:rgba(237,237,237,.12);border-color:rgba(237,237,237,.45)}
+.home-routes>a:hover::after{transform:translate(4px,-50%);color:var(--paper)}
+.home-routes>a:active{transform:scale(.99)}
+.home-routes>a:hover strong{text-decoration:none}
+@media(hover:hover) and (pointer:fine){.home-routes>a:hover{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.home-routes>a,.home-routes>a::after{transition:none!important;transform:none!important}}
