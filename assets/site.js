@@ -170,7 +170,7 @@ const startPageMotion = () => {
       .forEach((element, index) => revealMotion(element, Math.min(index, 3) * 75, 16, 480));
   }
   if (!('IntersectionObserver' in window)) return;
-  const selector = '.service-index>div,.relationship-list>article,.working-rules>li,.process-narrative>li,.decision-row,.plain-list>.plain-row,.client-entry,.project-row,.contact-grid>article,.note-layout,.scope-note-layout,.about-profile';
+  const selector = '.service-index>div,.relationship-list>article,.working-rules>li,.decision-row,.plain-list>.plain-row,.client-entry,.project-row,.contact-grid>article,.note-layout,.scope-note-layout,.about-profile';
   const observer = new IntersectionObserver(entries => {
     entries.filter(entry => entry.isIntersecting).forEach((entry, index) => {
       observer.unobserve(entry.target);
