@@ -186,17 +186,10 @@ const startPageMotion = () => {
   window.addEventListener('beforeprint', () => [...activeMotion].forEach(animation => animation.cancel()));
 };
 startPageMotion();
-// How we work: a progress rail fills as the reader scrolls, and each stage settles into place when reached.
-// Without JavaScript or with reduced motion the five stages are simply listed.
+// How we work: each stage is marked reached as it comes into view. Content stays visible without JavaScript or with reduced motion.
 const processList = document.querySelector('.process-narrative');
 if (processList && !motionPreference.matches && 'IntersectionObserver' in window) {
   processList.classList.add('is-enhanced');
-  const updateProcessProgress = () => {
-    const rect = processList.getBoundingClientRect();
-    const reachLine = window.innerHeight * 0.6;
-    const progress = Math.min(1, Math.max(0, (reachLine - rect.top) / rect.height));
-    processList.style.setProperty('--progress', progress.toFixed(3));
-  };
   const stepObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) return;
@@ -205,9 +198,6 @@ if (processList && !motionPreference.matches && 'IntersectionObserver' in window
     });
   }, { rootMargin: '0px 0px -35% 0px' });
   [...processList.children].forEach(step => stepObserver.observe(step));
-  window.addEventListener('scroll', updateProcessProgress, { passive: true });
-  window.addEventListener('resize', updateProcessProgress);
-  updateProcessProgress();
   motionPreference.addEventListener('change', event => {
     if (event.matches) processList.classList.remove('is-enhanced');
   });
