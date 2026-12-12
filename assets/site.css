@@ -355,3 +355,6 @@ abbr{text-decoration:none;border:0}
 .relationship-section{padding-top:40px;padding-bottom:24px}
 .continuity-note{padding-top:24px}
 @media(max-width:800px){.service-index-section{padding-bottom:16px}.relationship-section{padding-top:32px;padding-bottom:16px}.continuity-note{padding-top:16px}}
+/* Route cards: the whole card is the link. Labels are plain text, with no chips. */
+.home-routes>a{cursor:pointer}
+.home-routes>a strong{display:block;padding:0;margin:0 0 8px;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
