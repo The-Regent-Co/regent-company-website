@@ -418,3 +418,6 @@ abbr{text-decoration:none;border:0}
 }
 .home-routes>a:hover,.home-routes>a:focus-visible{background:rgba(11,12,14,.62)}
 @media(prefers-reduced-transparency:reduce){.home-routes>a{background:var(--ink);-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* Spacing utilities: replace inline style attributes so the page policy can forbid inline styles. */
+.mt-24{margin-top:24px}.mt-36{margin-top:36px}.mt-40{margin-top:40px}.mt-60{margin-top:60px}.mt-70{margin-top:70px}
+.heading-gap{margin:12px 0 28px}
