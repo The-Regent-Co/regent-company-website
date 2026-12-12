@@ -387,3 +387,19 @@ abbr{text-decoration:none;border:0}
   .tabs-nav::-webkit-scrollbar{display:none}
   .tabs-nav a{flex:none;white-space:nowrap;min-height:48px;padding:12px 0 14px}
 }
+/* ===== Obsidian bands: the footer and the closing sections carry the dark weight of the palette. Text inside them uses the on-dark tokens. ===== */
+.site-footer,.enquiry-line,.scope-note-section,.approach-scope,.route-next{background:var(--ink);color:var(--on-dark)}
+.site-footer h2,.site-footer h3,.site-footer .footer-heading,.site-footer .brand,.enquiry-line h2,.enquiry-line h3,.scope-note-section h2,.scope-note-section h3,.approach-scope h2,.approach-scope h3,.route-next h2,.route-next h3{color:var(--paper)}
+.site-footer p,.site-footer li,.site-footer .footer-bottom,.enquiry-line p,.scope-note-section p,.approach-scope p,.route-next p{color:var(--on-dark)}
+.site-footer a,.enquiry-line a,.scope-note-section a,.approach-scope a,.route-next a{color:var(--paper)}
+.site-footer .footer-bottom{border-color:var(--on-dark-line)}
+.site-footer .brand-symbol img{filter:brightness(0) invert(.92)}
+.enquiry-line .btn-dark,.scope-note-section .btn-dark,.approach-scope .btn-dark,.route-next .btn-dark{background:var(--paper);color:var(--ink)}
+/* Route cards on the obsidian hero: smoked obsidian glass with ice grey text, so the copy holds over the bright parts of the image. */
+.home-routes>a{background:rgba(11,12,14,.46);border-color:rgba(232,237,241,.24)}
+.home-routes>a:hover{background:rgba(11,12,14,.58)}
+.home-routes>a strong{color:var(--paper)}
+.home-routes>a span{color:var(--on-dark)}
+.home-routes>a::after{color:var(--paper)}
+/* Footer text stays legible on obsidian. */
+.site-footer .footer-col,.site-footer .footer-registered,.site-footer .footer-col span,.site-footer .footer-registered span,.site-footer .brand-descriptor{color:var(--on-dark)}
