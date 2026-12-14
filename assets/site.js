@@ -159,10 +159,14 @@ const startPageMotion = () => {
     });
     headline.replaceChildren(fragment);
     headline.querySelectorAll('.motion-word').forEach((word, index) => playMotion(word, [
-      { opacity: 0, transform: 'translateY(105%)' },
-      { opacity: 1, transform: 'translateY(0)' },
+      { transform: 'translateY(105%)' },
+      { transform: 'translateY(0)' },
     ], { duration: 620, delay: 60 + index * 65 }));
-    revealMotion(document.querySelector('.home-proposition>p'), 230);
+    // The opening paragraph is the largest text on the page: it never starts fully transparent, so it counts as painted at once.
+    playMotion(document.querySelector('.home-proposition>p'), [
+      { opacity: .25, transform: 'translateY(18px)' },
+      { opacity: 1, transform: 'translateY(0)' },
+    ], { delay: 230 });
     revealMotion(document.querySelector('.home-proposition>.btn'), 320, 12);
     document.querySelectorAll('.home-routes>*').forEach((item, index) => revealMotion(item, 330 + index * 85, 14));
   } else {
@@ -170,7 +174,7 @@ const startPageMotion = () => {
       .forEach((element, index) => revealMotion(element, Math.min(index, 3) * 75, 16, 480));
   }
   if (!('IntersectionObserver' in window)) return;
-  const selector = '.service-index>div,.relationship-list>article,.working-rules>li,.decision-row,.plain-list>.plain-row,.client-entry,.project-row,.contact-grid>article,.note-layout,.scope-note-layout,.about-profile';
+  const selector = '.demo-panel,.build-facts>div,.service-index>div,.relationship-list>article,.working-rules>li,.decision-row,.plain-list>.plain-row,.client-entry,.project-row,.contact-grid>article,.note-layout,.scope-note-layout,.about-profile';
   const observer = new IntersectionObserver(entries => {
     entries.filter(entry => entry.isIntersecting).forEach((entry, index) => {
       observer.unobserve(entry.target);
