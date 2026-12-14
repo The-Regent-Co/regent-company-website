@@ -42,7 +42,7 @@
 <p>We build websites, customer journeys and the internal systems that staff use to deliver. Rather than describe that work, this page runs it. Each panel below is a small working model of a system we design, running in your browser. Nothing you enter leaves this page.</p>
 </div></section>
 <section class="demo-section" aria-labelledby="measure-title"><div class="container">
-<article class="demo-panel demo-measure" data-demo="measure">
+<article class="demo-panel demo-measure" id="measure" data-demo="measure">
 <header class="demo-heading"><p class="demo-area">Digital products</p><h2 id="measure-title">This page, measured on your device</h2><p>These figures are read from your browser as the page loads. They are not typed in.</p></header>
 <dl class="readout" aria-live="polite">
 <div><dt>Page weight</dt><dd data-measure="weight">Under 150 KB</dd></div>
@@ -56,7 +56,7 @@
 </article>
 </div></section>
 <section class="demo-section" aria-labelledby="route-title"><div class="container">
-<article class="demo-panel" data-demo="route">
+<article class="demo-panel" id="route" data-demo="route">
 <header class="demo-heading"><p class="demo-area">Customer experience</p><h2 id="route-title">Route an enquiry</h2><p>A good enquiry journey sends each person to the right first conversation. Answer three questions to see how ours does it.</p></header>
 <form class="demo-form" data-route-form>
 <div class="field"><label for="route-who">Who are you?</label><select id="route-who" name="who"><option value="founder">I’m starting a business</option><option value="business">I run an established business</option></select></div>
@@ -67,7 +67,7 @@
 </article>
 </div></section>
 <section class="demo-section" aria-labelledby="test-title"><div class="container">
-<article class="demo-panel" data-demo="assess">
+<article class="demo-panel" id="assess" data-demo="assess">
 <header class="demo-heading"><p class="demo-area">Strategy</p><h2 id="test-title">Test an idea against three questions</h2><p>A <a href="venture-assessment.html">Venture Assessment</a> looks at the market, the business model, and what it takes to build and launch. Say how much evidence you have for each to see how the three combine.</p></header>
 <form class="demo-form assess-form" data-assess-form>
 <fieldset class="assess-row"><legend>Market: people want it and will pay</legend><label><input type="radio" name="market" value="0" checked> None yet</label><label><input type="radio" name="market" value="1"> Some</label><label><input type="radio" name="market" value="2"> Strong</label></fieldset>
@@ -79,7 +79,7 @@
 </article>
 </div></section>
 <section class="demo-section" aria-labelledby="job-title"><div class="container">
-<article class="demo-panel" data-demo="job">
+<article class="demo-panel" id="job" data-demo="job">
 <header class="demo-heading"><p class="demo-area">Operations</p><h2 id="job-title">Follow a delivery job</h2><p>Operations work decides who does what, and how each job passes between people. This sample follows one job through <a href="regent-mile.html">Regent Mile</a>, the London delivery venture we are developing.</p></header>
 <ol class="job-steps" data-job-steps>
 <li><strong>Booked</strong><span>Customer · enquiry received with collection and delivery details</span></li>

@@ -7,7 +7,7 @@
   // 1. Live measurements read from the Performance API and the page's own security policy.
   const measure = $('[data-demo="measure"]');
   if (measure) {
-    const set = (key, value) => { const el = $(`[data-measure="${key}"]`, measure); if (el) el.textContent = value; };
+    const set = (key, value) => document.querySelectorAll(`[data-measure="${key}"]`).forEach(el => { el.textContent = value; });
     const kb = bytes => `${(bytes / 1024).toFixed(1)} KB`;
     const policyText = $('meta[http-equiv="Content-Security-Policy"]')?.content || '';
     const directives = policyText.split(';').map(part => part.trim()).filter(Boolean);
@@ -156,6 +156,26 @@
     };
     runButton.hidden = false;
     runButton.addEventListener('click', () => { if (!timer) run(); });
+  }
+
+  // 5. Home page console: the sample job loops quietly while the console is on screen.
+  const consoleJob = $('[data-console-job]');
+  if (consoleJob && !reduceMotion.matches) {
+    const stages = [...consoleJob.querySelectorAll('.console-track li')];
+    const status = $('[data-console-status]', consoleJob);
+    const times = ['09:02', '09:06', '09:33', '09:35', '10:13', '10:15'];
+    let step = -1, visible = true, loop = null;
+    const tick = () => {
+      if (!visible || document.hidden) return;
+      step = (step + 1) % (stages.length + 1);
+      if (step === stages.length) { stages.forEach(li => { delete li.dataset.state; }); status.textContent = 'Job closed and recorded. Starting the next one'; return; }
+      stages.forEach((li, i) => { if (i < step) li.dataset.state = 'done'; else if (i === step) li.dataset.state = 'active'; else delete li.dataset.state; });
+      status.textContent = `${stages[step].textContent} at ${times[step]}`;
+    };
+    if ('IntersectionObserver' in window) new IntersectionObserver(entries => { visible = entries[0].isIntersecting; }).observe(consoleJob);
+    loop = setInterval(tick, 1300);
+    tick();
+    reduceMotion.addEventListener('change', event => { if (event.matches) clearInterval(loop); });
   }
 
   function pulse(element) {
