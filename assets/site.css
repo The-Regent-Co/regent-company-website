@@ -517,3 +517,23 @@ abbr{text-decoration:none;border:0}
 .tech-intro h1{color:var(--white);font-size:clamp(40px,6vw,72px);line-height:1.04;max-width:12ch}
 .tech-intro p{color:var(--on-dark);font-size:18px}
 @media(max-width:1000px){.home-opening-layout>.hero-console{order:3}}
+/* Facelift, December 2026: every page opens on the same obsidian plate as the home page.
+   Chrome stays quiet; the plate, the console and the skyline carry the weight. */
+.page-intro,.page-hero,.route-intro,.about-introduction,.approach-introduction{background:var(--ink);color:var(--on-dark);padding:88px 0 76px;margin:0 0 56px}
+.page-hero.compact{padding:72px 0 56px}
+.page-intro h1,.page-hero h1,.route-intro h1,.about-introduction h1,.approach-introduction h1{color:var(--white);font-size:clamp(40px,5.2vw,72px);line-height:1.04;letter-spacing:-.01em;max-width:16ch}
+.route-intro h1{max-width:20ch}
+.page-intro p,.page-hero>.container>p,.route-intro-copy>p,.approach-introduction .container>p,.about-introduction p{color:var(--on-dark);font-size:19px;line-height:1.65;max-width:62ch}
+.page-intro a:not(.btn),.page-hero a:not(.btn),.route-intro a:not(.btn),.about-introduction a:not(.btn),.approach-introduction a:not(.btn){color:var(--white)}
+.page-intro .btn-dark,.page-hero .btn-dark,.route-intro .btn-dark,.about-introduction .btn-dark,.approach-introduction .btn-dark{background:var(--paper);color:var(--ink)}
+.page-intro .btn-dark:hover,.route-intro .btn-dark:hover{background:var(--white)}
+.page-intro :focus-visible,.page-hero :focus-visible,.route-intro :focus-visible,.about-introduction :focus-visible,.approach-introduction :focus-visible{outline-color:var(--paper)}
+.tech-intro{margin-bottom:28px}
+/* One control radius, one card radius. */
+.btn,.nav-links .nav-cta{border-radius:8px}
+.field input:not([type='checkbox']),.field select,.field textarea{border-radius:8px}
+/* About: the model section aligns with every other section. */
+.about-model .container{max-width:var(--max)}
+.about-model .container>*{max-width:760px}
+@media(max-width:800px){.page-intro,.page-hero,.route-intro,.about-introduction,.approach-introduction{padding:56px 0 48px;margin-bottom:36px}.page-intro p,.page-hero>.container>p,.route-intro-copy>p,.approach-introduction .container>p,.about-introduction p{font-size:17px}}
+.route-intro .route-intro-copy{max-width:var(--max)}.route-intro .route-intro-copy>*{max-width:900px}
