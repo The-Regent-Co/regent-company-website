@@ -206,3 +206,25 @@ if (processList && !motionPreference.matches && 'IntersectionObserver' in window
     if (event.matches) processList.classList.remove('is-enhanced');
   });
 }
+
+// Liquid glass: real refraction over the home hero and the footer skyline, started once the page
+// has loaded so it never competes with first paint. Without WebGL2, or with reduced transparency,
+// the CSS frosted glass stays in place.
+const startGlass = () => {
+  if (typeof window.LiquidGlass !== 'function' || window.matchMedia('(prefers-reduced-transparency: reduce)').matches) return;
+  const hero = document.querySelector('.home-opening');
+  if (hero) {
+    const narrow = window.matchMedia('(max-width: 800px)');
+    const heroBackground = () => narrow.matches
+      ? { image: 'assets/hero-backdrop.webp', left: 0, fade: 0, opacity: 0.4, position: [0.78, 0.5] }
+      : { image: 'assets/hero-backdrop.webp', left: 0.36, fade: 0.42, opacity: 1, position: [0.6, 0.5] };
+    const heroGlass = window.LiquidGlass(hero, { tint: 0.42, background: heroBackground() });
+    narrow.addEventListener('change', () => heroGlass.set({ background: heroBackground() }));
+  }
+  const footer = document.querySelector('.site-footer');
+  if (footer && footer.querySelector('[data-glass]')) {
+    window.LiquidGlass(footer, { tint: 0.5, rimWidth: 30, background: { image: 'assets/footer-skyline.webp', position: [0.5, 1] } });
+  }
+};
+if (document.readyState === 'complete') startGlass();
+else window.addEventListener('load', () => (window.requestIdleCallback || setTimeout)(startGlass), { once: true });
