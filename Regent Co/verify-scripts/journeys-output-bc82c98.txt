@@ -1,0 +1,40 @@
+PASS J1 homepage h1 explains the offer :: Decide what to build. Then make it work.
+PASS J1 founder route visible above the fold on a 390px phone :: {"x":20,"y":534.609375,"width":350,"height":151.09375}
+PASS J1 founder route reached
+PASS J1 audience preselected (founder) :: I have a new business idea
+PASS J1 Venture Assessment preselected and visible
+PASS J1 preselection is explained and editable, not a brief :: We pre-selected starting a business and Venture Assessment from the page you came from. Check or change anything below before you send.
+PASS J1 blank submit shows summary and focuses it :: form-errors
+PASS J1 blank submit sends nothing to the service :: calls=0
+PASS J1 confirmation shows the mocked reference :: RC-TEST-0001
+PASS J1 payload carries the preselected service and the typed text only :: ["Venture assessment"]
+PASS J1 duplicate-click guard: one POST for one submission :: posts=1
+PASS J2 expertise deep link selects Operations :: #operations
+PASS J2 only the Operations panel is shown :: ["operations"]
+PASS J2 expertise service carried into the enquiry
+PASS J2 established route is not forced into founder type
+PASS J3 validation lists each problem in plain words :: ["Enter an email address we can reply to, such as name@company.co.uk.","Choose the option that best describes you.","Add a little more detail. We need at least 40 characters (you have 5)."]
+PASS J3 inline error is linked to the field
+PASS J3 simulated failure shows recoverable message :: 
+We could not send your enquiry
+The enquiry service is unavailable right now. Try again in a few minutes, or email enquiries@regentcompany.co.uk. Your details are still in the form.
+
+PASS J3 details kept after failure
+PASS J3 submit is re-enabled for retry
+PASS J3 retry succeeds and shows confirmation
+PASS J5 double-click while sending is blocked (button disabled)
+PASS J5 double-click produces exactly one request :: posts=1
+PASS J4 menu opens with aria-expanded=true
+PASS J4 focus moves into the open menu
+PASS J4 Escape closes and returns focus to the toggle
+PASS J4 destination reached from the mobile menu
+PASS J4 browser back returns to the previous page
+PASS J4 refresh keeps the page usable with the menu closed
+PASS J4b arrow keys move the expertise selection :: #brand
+PASS J4b End selects the last expertise area
+PASS J4b direct systems deep link selects Systems
+
+SUMMARY 32/32 passed
+external requests blocked: []
+console errors: ["Failed to load resource: the server responded with a status of 500 (Internal Server Error)"]
+supabase calls (mocked): 4
