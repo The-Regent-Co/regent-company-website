@@ -159,10 +159,14 @@ const startPageMotion = () => {
     });
     headline.replaceChildren(fragment);
     headline.querySelectorAll('.motion-word').forEach((word, index) => playMotion(word, [
-      { opacity: 0, transform: 'translateY(105%)' },
-      { opacity: 1, transform: 'translateY(0)' },
+      { transform: 'translateY(105%)' },
+      { transform: 'translateY(0)' },
     ], { duration: 620, delay: 60 + index * 65 }));
-    revealMotion(document.querySelector('.home-proposition>p'), 230);
+    // The opening paragraph is the largest text on the page: it never starts fully transparent, so it counts as painted at once.
+    playMotion(document.querySelector('.home-proposition>p'), [
+      { opacity: .25, transform: 'translateY(18px)' },
+      { opacity: 1, transform: 'translateY(0)' },
+    ], { delay: 230 });
     revealMotion(document.querySelector('.home-proposition>.btn'), 320, 12);
     document.querySelectorAll('.home-routes>*').forEach((item, index) => revealMotion(item, 330 + index * 85, 14));
   } else {
@@ -170,7 +174,7 @@ const startPageMotion = () => {
       .forEach((element, index) => revealMotion(element, Math.min(index, 3) * 75, 16, 480));
   }
   if (!('IntersectionObserver' in window)) return;
-  const selector = '.service-index>div,.relationship-list>article,.working-rules>li,.decision-row,.plain-list>.plain-row,.client-entry,.project-row,.contact-grid>article,.note-layout,.scope-note-layout,.about-profile';
+  const selector = '.hero-console,.systems-grid>li,.demo-panel,.build-facts>div,.service-index>div,.relationship-list>article,.working-rules>li,.decision-row,.plain-list>.plain-row,.client-entry,.project-row,.contact-grid>article,.note-layout,.scope-note-layout,.about-profile';
   const observer = new IntersectionObserver(entries => {
     entries.filter(entry => entry.isIntersecting).forEach((entry, index) => {
       observer.unobserve(entry.target);
@@ -202,3 +206,58 @@ if (processList && !motionPreference.matches && 'IntersectionObserver' in window
     if (event.matches) processList.classList.remove('is-enhanced');
   });
 }
+
+// Liquid glass: real refraction over the home hero and the footer skyline, started once the page
+// has loaded so it never competes with first paint. Without WebGL2, or with reduced transparency,
+// the CSS frosted glass stays in place.
+const startGlass = () => {
+  if (typeof window.LiquidGlass !== 'function' || window.matchMedia('(prefers-reduced-transparency: reduce)').matches) return;
+  const hero = document.querySelector('.home-opening');
+  if (hero) {
+    const narrow = window.matchMedia('(max-width: 800px)');
+    const heroBackground = () => narrow.matches
+      ? { image: 'assets/hero-backdrop.webp', left: 0, fade: 0, opacity: 0.4, position: [0.78, 0.5] }
+      : { image: 'assets/hero-backdrop.webp', left: 0.36, fade: 0.42, opacity: 1, position: [0.6, 0.5] };
+    const heroGlass = window.LiquidGlass(hero, { tint: 0.42, background: heroBackground() });
+    narrow.addEventListener('change', () => heroGlass.set({ background: heroBackground() }));
+  }
+  const footer = document.querySelector('.site-footer');
+  if (footer && footer.querySelector('[data-glass]')) {
+    window.LiquidGlass(footer, { tint: 0.5, rimWidth: 30, background: { image: 'assets/footer-skyline.webp', position: [0.5, 1] } });
+  }
+};
+if (document.readyState === 'complete') startGlass();
+else window.addEventListener('load', () => (window.requestIdleCallback || setTimeout)(startGlass), { once: true });
+
+// Rising footer: once the page content reaches its end it holds still (sticky), and the footer slides
+// up over it like a sheet. A frosted glass strip along the footer's top edge blurs what it covers and
+// the content dims as it is covered. Off with reduced motion; without JavaScript the page scrolls normally.
+const riseFooter = () => {
+  const footer = document.querySelector('.site-footer');
+  const main = document.querySelector('main');
+  // Never on pages with a form: the footer must not slide over a Send button.
+  if (!footer || !main || motionPreference.matches || main.querySelector('form')) return;
+  const root = document.documentElement;
+  root.classList.add('footer-rise');
+  let queued = false;
+  const pin = () => { main.style.top = `${Math.min(0, window.innerHeight - main.offsetHeight)}px`; };
+  const update = () => {
+    queued = false;
+    const vh = window.innerHeight;
+    const risen = Math.max(0, Math.min(vh - footer.getBoundingClientRect().top, footer.offsetHeight));
+    main.style.setProperty('--cover', (risen / Math.max(footer.offsetHeight, 1) * 0.55).toFixed(3));
+  };
+  const request = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  const resize = () => { pin(); request(); };
+  new ResizeObserver(resize).observe(main);
+  window.addEventListener('resize', resize);
+  window.addEventListener('scroll', request, { passive: true });
+  motionPreference.addEventListener('change', event => {
+    if (!event.matches) return;
+    window.removeEventListener('scroll', request);
+    main.style.top = ''; main.style.removeProperty('--cover');
+    root.classList.remove('footer-rise');
+  });
+  resize();
+};
+riseFooter();
