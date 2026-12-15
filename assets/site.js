@@ -228,3 +228,36 @@ const startGlass = () => {
 };
 if (document.readyState === 'complete') startGlass();
 else window.addEventListener('load', () => (window.requestIdleCallback || setTimeout)(startGlass), { once: true });
+
+// Rising footer: once the page content reaches its end it holds still (sticky), and the footer slides
+// up over it like a sheet. A frosted glass strip along the footer's top edge blurs what it covers and
+// the content dims as it is covered. Off with reduced motion; without JavaScript the page scrolls normally.
+const riseFooter = () => {
+  const footer = document.querySelector('.site-footer');
+  const main = document.querySelector('main');
+  // Never on pages with a form: the footer must not slide over a Send button.
+  if (!footer || !main || motionPreference.matches || main.querySelector('form')) return;
+  const root = document.documentElement;
+  root.classList.add('footer-rise');
+  let queued = false;
+  const pin = () => { main.style.top = `${Math.min(0, window.innerHeight - main.offsetHeight)}px`; };
+  const update = () => {
+    queued = false;
+    const vh = window.innerHeight;
+    const risen = Math.max(0, Math.min(vh - footer.getBoundingClientRect().top, footer.offsetHeight));
+    main.style.setProperty('--cover', (risen / Math.max(footer.offsetHeight, 1) * 0.55).toFixed(3));
+  };
+  const request = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  const resize = () => { pin(); request(); };
+  new ResizeObserver(resize).observe(main);
+  window.addEventListener('resize', resize);
+  window.addEventListener('scroll', request, { passive: true });
+  motionPreference.addEventListener('change', event => {
+    if (!event.matches) return;
+    window.removeEventListener('scroll', request);
+    main.style.top = ''; main.style.removeProperty('--cover');
+    root.classList.remove('footer-rise');
+  });
+  resize();
+};
+riseFooter();
